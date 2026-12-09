@@ -31,6 +31,7 @@ document.addEventListener("DOMContentLoaded", function () {
   initScrollAnimations();
   initCounters();
   initSmoothScroll();
+  initHeroSystemShowcase();
 
   if (typeof initContactController === 'function') {
     initContactController();
@@ -248,4 +249,99 @@ function initSmoothScroll() {
       }
     });
   });
+}
+
+// 6. Hero System Showcase (3 prints interativos)
+function initHeroSystemShowcase() {
+  const showcase = document.getElementById('heroSystemShowcase');
+  if (!showcase) return;
+
+  const slides = Array.from(showcase.querySelectorAll('.hero-preview-slide'));
+  const tabs = Array.from(showcase.querySelectorAll('.hero-preview-tab'));
+  const dots = Array.from(showcase.querySelectorAll('.hero-preview-dot'));
+  const prevBtn = showcase.querySelector('.hero-preview-nav.prev');
+  const nextBtn = showcase.querySelector('.hero-preview-nav.next');
+  const captionEl = document.getElementById('heroPreviewCaption');
+
+  if (slides.length === 0) return;
+
+  let currentIndex = 0;
+  let autoPlayTimer = null;
+
+  function goToSlide(index) {
+    currentIndex = (index + slides.length) % slides.length;
+
+    slides.forEach((slide, i) => {
+      slide.classList.toggle('active', i === currentIndex);
+    });
+
+    tabs.forEach((tab, i) => {
+      const isActive = i === currentIndex;
+      tab.classList.toggle('active', isActive);
+      tab.setAttribute('aria-selected', isActive ? 'true' : 'false');
+    });
+
+    dots.forEach((dot, i) => {
+      dot.classList.toggle('active', i === currentIndex);
+    });
+
+    if (captionEl) {
+      const title = slides[currentIndex].getAttribute('data-title') || '';
+      captionEl.textContent = title;
+    }
+  }
+
+  function startAutoPlay() {
+    stopAutoPlay();
+    autoPlayTimer = setInterval(() => {
+      goToSlide(currentIndex + 1);
+    }, 5000);
+  }
+
+  function stopAutoPlay() {
+    if (autoPlayTimer) {
+      clearInterval(autoPlayTimer);
+      autoPlayTimer = null;
+    }
+  }
+
+  tabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const idx = parseInt(tab.getAttribute('data-slide'), 10);
+      if (!Number.isNaN(idx)) {
+        goToSlide(idx);
+        startAutoPlay();
+      }
+    });
+  });
+
+  dots.forEach((dot) => {
+    dot.addEventListener('click', () => {
+      const idx = parseInt(dot.getAttribute('data-slide'), 10);
+      if (!Number.isNaN(idx)) {
+        goToSlide(idx);
+        startAutoPlay();
+      }
+    });
+  });
+
+  if (prevBtn) {
+    prevBtn.addEventListener('click', () => {
+      goToSlide(currentIndex - 1);
+      startAutoPlay();
+    });
+  }
+
+  if (nextBtn) {
+    nextBtn.addEventListener('click', () => {
+      goToSlide(currentIndex + 1);
+      startAutoPlay();
+    });
+  }
+
+  showcase.addEventListener('mouseenter', stopAutoPlay);
+  showcase.addEventListener('mouseleave', startAutoPlay);
+
+  goToSlide(0);
+  startAutoPlay();
 }
