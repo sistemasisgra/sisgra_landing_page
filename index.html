@@ -18,6 +18,7 @@
 
   <!-- Stylesheets Separados por Sessão (Padrão leleo_monteiro_lp) -->
   <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/lenis.css">
   <link rel="stylesheet" href="css/elements.css">
   <link rel="stylesheet" href="css/common.css">
   <link rel="stylesheet" href="css/menu.css">
@@ -27,14 +28,17 @@
   <link rel="stylesheet" href="css/contato.css">
   <link rel="stylesheet" href="css/footer.css">
   <link rel="stylesheet" href="css/floating-widgets.css">
+  <link rel="stylesheet" href="css/custom-cursor.css">
 
   <!-- Favicons Oficiais -->
   <link rel="icon" href="assets/images/favicon-150x150.png" type="image/png">
   <link rel="icon" href="assets/images/favicon-300x300.png" type="image/png">
 
-  <!-- Scripts & Controllers -->
+  <!-- Smooth Scroll Engine (Lenis) & Controllers -->
+  <script src="assets/js/lenis.min.js"></script>
   <script src="./controller/floating-widgets.js" defer></script>
   <script src="./controller/contato.js" defer></script>
+  <script src="./controller/custom-cursor.js" defer></script>
   <script src="./index.js" defer></script>
 </head>
 
@@ -200,18 +204,58 @@
         </div>
 
         <div class="hero-visual reveal-slide-right">
-          <div class="hero-main-card">
+          <div class="hero-main-card" id="heroSystemShowcase">
             <div class="card-header-bar">
               <div class="window-dots">
                 <span></span>
                 <span></span>
                 <span></span>
               </div>
-              <span class="card-status-tag">● Sistema Operacional Ativo</span>
+              <div class="hero-preview-tabs" role="tablist" aria-label="Telas do sistema">
+                <button type="button" class="hero-preview-tab active" role="tab" aria-selected="true" data-slide="0">
+                  Home
+                </button>
+                <button type="button" class="hero-preview-tab" role="tab" aria-selected="false" data-slide="1">
+                  Aviários
+                </button>
+                <button type="button" class="hero-preview-tab" role="tab" aria-selected="false" data-slide="2">
+                  Consumo &amp; Produção
+                </button>
+              </div>
             </div>
 
             <div class="card-content-preview">
-              <img src="assets/system.jpg" alt="Sisgra - Sistema de Gestão Avícola" loading="lazy">
+              <div class="hero-preview-track">
+                <div class="hero-preview-slide active" data-title="Painel Inicial (Home)">
+                  <img src="assets/images/prints/home.png" alt="Sisgra - Tela Inicial (Home)" loading="eager">
+                </div>
+                <div class="hero-preview-slide" data-title="Cadastro e Gestão de Aviários">
+                  <img src="assets/images/prints/aviario-form.png" alt="Sisgra - Formulário de Aviários" loading="lazy">
+                </div>
+                <div class="hero-preview-slide" data-title="Consumo e Produção">
+                  <img src="assets/images/prints/consumo-producao.png" alt="Sisgra - Tela de Consumo e Produção" loading="lazy">
+                </div>
+              </div>
+
+              <button type="button" class="hero-preview-nav prev" aria-label="Print anterior">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="15 18 9 12 15 6"></polyline>
+                </svg>
+              </button>
+              <button type="button" class="hero-preview-nav next" aria-label="Próximo print">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+              </button>
+            </div>
+
+            <div class="card-footer-bar">
+              <span class="hero-preview-caption" id="heroPreviewCaption">Painel Inicial (Home)</span>
+              <div class="hero-preview-dots" aria-label="Indicadores de tela">
+                <button type="button" class="hero-preview-dot active" data-slide="0" aria-label="Ver Home"></button>
+                <button type="button" class="hero-preview-dot" data-slide="1" aria-label="Ver Formulário de Aviários"></button>
+                <button type="button" class="hero-preview-dot" data-slide="2" aria-label="Ver Consumo e Produção"></button>
+              </div>
             </div>
           </div>
         </div>

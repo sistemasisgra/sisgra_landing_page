@@ -1,12 +1,37 @@
-// SISGRA - Core Application Controller
-// Renderização 100% estática e instantânea (padrão leleo_monteiro_lp)
+let lenis = null;
+
+// Inicialização do Lenis Smooth Scroll
+function initLenis() {
+  if (typeof Lenis === 'undefined') return;
+
+  lenis = new Lenis({
+    duration: 1.2,
+    easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), // Efeito inercial aveludado estilo Apple/Awwwards
+    orientation: 'vertical',
+    gestureOrientation: 'vertical',
+    smoothWheel: true,
+    wheelMultiplier: 1.0,
+    touchMultiplier: 1.5,
+    infinite: false,
+  });
+
+  function raf(time) {
+    lenis.raf(time);
+    requestAnimationFrame(raf);
+  }
+  requestAnimationFrame(raf);
+
+  window.lenis = lenis;
+}
 
 document.addEventListener("DOMContentLoaded", function () {
+  initLenis();
   initScrollEffects();
   initMobileMenu();
   initScrollAnimations();
   initCounters();
   initSmoothScroll();
+  initHeroSystemShowcase();
 
   if (typeof initContactController === 'function') {
     initContactController();
@@ -20,9 +45,7 @@ function initScrollEffects() {
   const navLinks = document.querySelectorAll(".nav-link, .mobile-nav-link");
   const sections = document.querySelectorAll("section[id]");
 
-  window.addEventListener("scroll", () => {
-    const scrollY = window.pageYOffset;
-
+  const handleScroll = (scrollY) => {
     // Header sticky shadow
     if (header) {
       if (scrollY > 30) {
@@ -59,7 +82,13 @@ function initScrollEffects() {
         }
       });
     }
-  }, { passive: true });
+  };
+
+  if (lenis) {
+    lenis.on('scroll', (e) => handleScroll(e.scroll));
+  } else {
+    window.addEventListener("scroll", () => handleScroll(window.pageYOffset), { passive: true });
+  }
 }
 
 // 2. Mobile Menu Drawer
@@ -85,6 +114,7 @@ function initMobileMenu() {
     toggleBtn.classList.add("active");
     if (backdrop) backdrop.classList.add("active");
     document.body.style.overflow = "hidden";
+    if (lenis) lenis.stop();
   }
 
   function closeMenu() {
@@ -92,6 +122,7 @@ function initMobileMenu() {
     toggleBtn.classList.remove("active");
     if (backdrop) backdrop.classList.remove("active");
     document.body.style.overflow = "";
+    if (lenis) lenis.start();
   }
 
   toggleBtn.addEventListener("click", toggleMenu);
@@ -195,13 +226,22 @@ function initSmoothScroll() {
       if (targetEl) {
         e.preventDefault();
         const headerOffset = 76;
-        const elementPosition = targetEl.getBoundingClientRect().top;
-        const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
 
-        window.scrollTo({
-          top: offsetPosition,
-          behavior: 'smooth'
-        });
+        if (lenis) {
+          lenis.scrollTo(targetEl, {
+            offset: -headerOffset,
+            duration: 1.2,
+            easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t))
+          });
+        } else {
+          const elementPosition = targetEl.getBoundingClientRect().top;
+          const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+
+          window.scrollTo({
+            top: offsetPosition,
+            behavior: 'smooth'
+          });
+        }
 
         if (window.history && window.history.pushState) {
           history.pushState(null, null, targetId);
@@ -209,4 +249,99 @@ function initSmoothScroll() {
       }
     });
   });
+}
+
+// 6. Hero System Showcase (3 prints interativos)
+function initHeroSystemShowcase() {
+  const showcase = document.getElementById('heroSystemShowcase');
+  if (!showcase) return;
+
+  const slides = Array.from(showcase.querySelectorAll('.hero-preview-slide'));
+  const tabs = Array.from(showcase.querySelectorAll('.hero-preview-tab'));
+  const dots = Array.from(showcase.querySelectorAll('.hero-preview-dot'));
+  const prevBtn = showcase.querySelector('.hero-preview-nav.prev');
+  const nextBtn = showcase.querySelector('.hero-preview-nav.next');
+  const captionEl = document.getElementById('heroPreviewCaption');
+
+  if (slides.length === 0) return;
+
+  let currentIndex = 0;
+  let autoPlayTimer = null;
+
+  function goToSlide(index) {
+    currentIndex = (index + slides.length) % slides.length;
+
+    slides.forEach((slide, i) => {
+      slide.classList.toggle('active', i === currentIndex);
+    });
+
+    tabs.forEach((tab, i) => {
+      const isActive = i === currentIndex;
+      tab.classList.toggle('active', isActive);
+      tab.setAttribute('aria-selected', isActive ? 'true' : 'false');
+    });
+
+    dots.forEach((dot, i) => {
+      dot.classList.toggle('active', i === currentIndex);
+    });
+
+    if (captionEl) {
+      const title = slides[currentIndex].getAttribute('data-title') || '';
+      captionEl.textContent = title;
+    }
+  }
+
+  function startAutoPlay() {
+    stopAutoPlay();
+    autoPlayTimer = setInterval(() => {
+      goToSlide(currentIndex + 1);
+    }, 5000);
+  }
+
+  function stopAutoPlay() {
+    if (autoPlayTimer) {
+      clearInterval(autoPlayTimer);
+      autoPlayTimer = null;
+    }
+  }
+
+  tabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const idx = parseInt(tab.getAttribute('data-slide'), 10);
+      if (!Number.isNaN(idx)) {
+        goToSlide(idx);
+        startAutoPlay();
+      }
+    });
+  });
+
+  dots.forEach((dot) => {
+    dot.addEventListener('click', () => {
+      const idx = parseInt(dot.getAttribute('data-slide'), 10);
+      if (!Number.isNaN(idx)) {
+        goToSlide(idx);
+        startAutoPlay();
+      }
+    });
+  });
+
+  if (prevBtn) {
+    prevBtn.addEventListener('click', () => {
+      goToSlide(currentIndex - 1);
+      startAutoPlay();
+    });
+  }
+
+  if (nextBtn) {
+    nextBtn.addEventListener('click', () => {
+      goToSlide(currentIndex + 1);
+      startAutoPlay();
+    });
+  }
+
+  showcase.addEventListener('mouseenter', stopAutoPlay);
+  showcase.addEventListener('mouseleave', startAutoPlay);
+
+  goToSlide(0);
+  startAutoPlay();
 }

@@ -1,0 +1,97 @@
+/* ==========================================================================
+   SISGRA - CUSTOM MAGNETIC CURSOR (css/custom-cursor.css)
+   Replicado do sistema principal (sisgra-frontend/src/components/custom-cursor)
+   ========================================================================== */
+
+@media (hover: hover) and (pointer: fine) {
+  body.custom-cursor-active,
+  body.custom-cursor-active * {
+    cursor: none !important;
+  }
+
+  body.custom-cursor-active input[type="text"],
+  body.custom-cursor-active input[type="password"],
+  body.custom-cursor-active input[type="email"],
+  body.custom-cursor-active input[type="search"],
+  body.custom-cursor-active input[type="number"],
+  body.custom-cursor-active input[type="tel"],
+  body.custom-cursor-active input[type="url"],
+  body.custom-cursor-active textarea,
+  body.custom-cursor-active [contenteditable="true"] {
+    cursor: text !important;
+  }
+
+  body.custom-cursor-active [disabled],
+  body.custom-cursor-active [disabled] *,
+  body.custom-cursor-active :disabled,
+  body.custom-cursor-active :disabled *,
+  body.custom-cursor-active .disabled,
+  body.custom-cursor-active .disabled *,
+  body.custom-cursor-active [aria-disabled="true"],
+  body.custom-cursor-active [aria-disabled="true"] *,
+  body.custom-cursor-active [data-disabled="true"],
+  body.custom-cursor-active [data-disabled="true"] *,
+  body.custom-cursor-active [style*="not-allowed"],
+  body.custom-cursor-active [style*="not-allowed"] * {
+    cursor: not-allowed !important;
+  }
+
+  body.custom-cursor-active ::-webkit-scrollbar,
+  body.custom-cursor-active ::-webkit-scrollbar-track,
+  body.custom-cursor-active ::-webkit-scrollbar-thumb {
+    cursor: default !important;
+  }
+}
+
+.sisgra-cursor-wrapper {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 2147483647;
+  user-select: none;
+  will-change: transform, opacity;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.sisgra-cursor-wrapper.is-visible {
+  opacity: 1;
+}
+
+.sisgra-cursor-arrow {
+  display: block;
+  width: 24px;
+  height: 24px;
+  overflow: visible;
+  transform-origin: 0 0;
+  transition:
+    transform 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+    filter 0.25s ease;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35))
+    drop-shadow(0 0 6px rgba(60, 142, 229, 0.4));
+}
+
+.sisgra-cursor-arrow path {
+  transition:
+    fill 0.25s ease,
+    stroke 0.2s ease;
+}
+
+.sisgra-cursor-wrapper.is-hovered .sisgra-cursor-arrow {
+  transform: scale(1.15) rotate(-3deg);
+  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.4))
+    drop-shadow(0 0 12px rgba(60, 142, 229, 0.85));
+}
+
+.sisgra-cursor-wrapper.is-clicking .sisgra-cursor-arrow {
+  transform: scale(0.9) rotate(-1deg);
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.45))
+    drop-shadow(0 0 16px rgba(60, 142, 229, 1));
+}
+
+@media (pointer: coarse) {
+  .sisgra-cursor-wrapper {
+    display: none !important;
+  }
+}
